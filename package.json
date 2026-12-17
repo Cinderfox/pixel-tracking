@@ -1,0 +1,17 @@
+{
+  "name": "pixel-tracking",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simple dark-themed, password-protected email pixel tracker and HTML injector for Vercel.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

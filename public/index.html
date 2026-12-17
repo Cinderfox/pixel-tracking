@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PixelTrack — Email Pixel Tracking</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="login-screen" class="login-screen hidden">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <h1>PixelTrack</h1>
+        <p>Enter your backend password to access tracking results and the email injector.</p>
+      </div>
+
+      <form id="login-form" class="login-form">
+        <div class="field">
+          <label for="login-password">Password</label>
+          <div class="password-wrap">
+            <input
+              id="login-password"
+              type="password"
+              placeholder="Enter access password"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" id="toggle-password" class="icon-btn" title="Show/Hide Password">
+              Eye
+            </button>
+          </div>
+        </div>
+        <div id="login-error" class="alert-error hidden"></div>
+        <button type="submit" id="login-submit" class="btn btn-primary btn-full">
+          Unlock Dashboard
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="app-screen" class="app-screen hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon small">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">PixelTrack</div>
+            <div class="storage-badge">JSON Store</div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="tabs">
+            <button type="button" id="tab-results" class="tab-btn active">Results</button>
+            <button type="button" id="tab-injector" class="tab-btn">Email Injector</button>
+          </div>
+          <button type="button" id="refresh-btn" class="btn btn-secondary">Refresh</button>
+          <button type="button" id="logout-btn" class="btn btn-danger-outline">Lock</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section id="view-results" class="view">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Tracked Emails</span>
+            <span id="kpi-campaigns" class="kpi-value">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Opens</span>
+            <span id="kpi-opens" class="kpi-value accent">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Unique Opens</span>
+            <span id="kpi-unique" class="kpi-value">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Emails Opened</span>
+            <span id="kpi-opened-count" class="kpi-value">0</span>
+          </div>
+        </div>
+
+        <div id="empty-state" class="empty-state hidden">
+          <h3>No tracked emails yet</h3>
+          <p>Paste your existing email HTML in the Email Injector to generate a tracking pixel and start seeing open results.</p>
+          <button type="button" id="go-injector-btn" class="btn btn-primary">
+            Open Email Injector
+          </button>
+        </div>
+
+        <div id="results-layout" class="results-layout hidden">
+          <aside class="campaign-sidebar">
+            <input
+              type="text"
+              id="search-input"
+              class="input"
+              placeholder="Search campaigns..."
+            />
+            <div class="bulk-bar">
+              <label class="bulk-select-all">
+                <input type="checkbox" id="select-all-checkbox" />
+                <span id="selected-count-label">Select all</span>
+              </label>
+              <button
+                type="button"
+                id="bulk-delete-btn"
+                class="btn btn-danger-outline btn-sm hidden"
+              >
+                Delete Selected
+              </button>
+            </div>
+            <div id="campaign-list" class="campaign-list"></div>
+          </aside>
+
+          <section id="campaign-detail" class="campaign-detail"></section>
+        </div>
+      </section>
+
+      <section id="view-injector" class="view hidden">
+        <form id="injector-form" class="card">
+          <div class="card-header">
+            <div>
+              <h2>Email Template Injector</h2>
+              <p>Paste your existing HTML email below. Your layout and styles stay untouched—only an invisible 1x1 pixel is appended.</p>
+            </div>
+            <div class="btn-group">
+              <button type="button" id="load-sample-btn" class="btn btn-secondary">Load Sample</button>
+              <button type="button" id="clear-injector-btn" class="btn btn-ghost">Clear</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="inj-name">Campaign / Mail Name *</label>
+              <input id="inj-name" class="input" type="text" placeholder="e.g. Q4 Product Launch — Batch 1" required />
+            </div>
+            <div class="field">
+              <label for="inj-recipient">Recipients (Optional — comma-separated to track each person)</label>
+              <input id="inj-recipient" class="input" type="text" placeholder="e.g. shubham@co.com, alex@co.com" />
+            </div>
+          </div>
+
+          <div class="editor-toolbar">
+            <span class="label-sm">Your Email (Paste directly from Outlook / Gmail, or type below)</span>
+            <div class="tabs small">
+              <button type="button" data-mode="rich" class="mode-btn active">Rich Mail</button>
+              <button type="button" data-mode="code" class="mode-btn">HTML Source</button>
+            </div>
+          </div>
+
+          <div id="editor-grid" class="editor-grid">
+            <div
+              id="inj-rich"
+              class="rich-editor"
+              contenteditable="true"
+              data-placeholder="Paste your email from Outlook/Gmail here, or type your message..."
+            ></div>
+
+            <textarea
+              id="inj-html"
+              class="code-textarea hidden"
+              placeholder="Paste your raw email HTML here..."
+            ></textarea>
+          </div>
+
+          <div id="inj-error" class="alert-error hidden"></div>
+
+          <div class="form-actions">
+            <button type="submit" id="inj-submit" class="btn btn-primary">
+              Create Tracked Email
+            </button>
+          </div>
+        </form>
+
+        <div id="inj-result" class="card result-card hidden">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <h3 id="res-title">Tracked Email Ready</h3>
+              <p>Click Copy, then paste directly into Outlook or Gmail.</p>
+            </div>
+            <button type="button" id="copy-rich-btn" class="btn btn-primary">
+              Copy for Outlook / Gmail
+            </button>
+          </div>
+
+          <div id="res-per-person" class="hidden" style="margin-top:16px;">
+            <div id="res-per-person-list" class="per-person-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
